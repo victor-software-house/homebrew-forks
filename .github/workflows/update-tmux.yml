@@ -28,12 +28,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The API call is authenticated because the unauthenticated GitHub API is
-      # rate limited per runner IP. A throttled call used to return an empty
-      # body, `jq -r .sha` turned that into an empty string, and the change
-      # guard below compared "" against the pinned commit, decided they
-      # differed, and wrote `/archive/.tar.gz` into the formula along with the
-      # sha256 of GitHub's 404 body. Validate the value instead of trusting it.
+      # The API call is authenticated, because the unauthenticated GitHub API
+      # limits each runner IP. A throttled call once returned an empty body.
+      # `jq -r .sha` turned that into an empty string. The change guard below
+      # then saw "" differ from the pinned commit, and wrote
+      # `/archive/.tar.gz` into the formula with the sha256 of GitHub's 404 body.
+      # So the step validates the value before it uses it.
       - name: Resolve latest jixiuf/tmux commit
         id: upstream
         env:
